@@ -1,0 +1,63 @@
+Build a professional website for Vault Finance, a commercial lending marketplace that connects commercial borrowers with commercial lenders. Use the attached application code as the foundation and reference.
+Project Overview:
+
+Company: Vault Finance (https://vaultfinance.io/)
+Purpose: B2B marketplace matching commercial borrowers with commercial lenders
+Target: Professional, enterprise-level audience
+Current status: Have existing app code and temporary website
+
+Requirements:
+Design & Branding:
+
+Professional, trustworthy design suitable for financial services
+Clean, modern aesthetic that conveys security and reliability
+Corporate color scheme (suggest blues, grays, or other professional colors)
+Responsive design for desktop, tablet, and mobile
+High-quality imagery related to commercial real estate and business finance
+
+Key Pages to Include:
+
+Homepage with clear value proposition for both borrowers and lenders
+How It Works page explaining the matching process
+For Borrowers page (loan application process, benefits)
+For Lenders page (investment opportunities, portfolio management)
+About Us page
+Contact page
+Login/Dashboard pages (integrate with existing app functionality)
+
+Core Functionality to Integrate:
+
+User registration and authentication system from the existing app
+Borrower application workflow
+Lender onboarding and profile management
+Matching algorithm integration
+Dashboard interfaces for both user types
+Secure document upload and management
+Communication tools between matched parties
+
+Technical Specifications:
+
+Analyze the attached code structure and maintain consistency
+Preserve existing database schemas and API endpoints
+Ensure seamless integration with current app functionality
+Implement proper security measures for financial data
+SEO optimization for commercial lending keywords
+Fast loading times and performance optimization
+
+Content Guidelines:
+
+Professional, finance-industry appropriate copy
+Clear explanations of complex lending processes
+Trust signals (security badges, testimonials, certifications)
+Call-to-action buttons strategically placed
+Educational content about commercial lending
+
+Additional Features:
+
+Contact forms with lead capture
+Newsletter signup
+Resource center/blog capability
+FAQ section
+Terms of service and privacy policy pages
+
+Please review the attached code thoroughly to understand the existing architecture, user flows, and data models before building the website. Maintain compatibility with all existing functionality while creating an enhanced user experience that converts visitors into active platform users.
