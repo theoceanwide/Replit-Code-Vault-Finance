@@ -4,6 +4,7 @@ import {
   lenderProfiles,
   matches,
   contactSubmissions,
+  uploadedFiles,
   type User,
   type UpsertUser,
   type BorrowerApplication,
@@ -13,6 +14,8 @@ import {
   type Match,
   type ContactSubmission,
   type InsertContactSubmission,
+  type UploadedFile,
+  type InsertUploadedFile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, desc } from "drizzle-orm";
@@ -41,6 +44,12 @@ export interface IStorage {
   
   // Contact submissions
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+  
+  // File uploads
+  createUploadedFile(file: InsertUploadedFile & { userId: string }): Promise<UploadedFile>;
+  getUserFiles(userId: string): Promise<UploadedFile[]>;
+  getApplicationFiles(applicationId: number): Promise<UploadedFile[]>;
+  deleteUploadedFile(id: number, userId: string): Promise<void>;
   
   // Dashboard data
   getDashboardStats(): Promise<{
@@ -165,6 +174,37 @@ export class DatabaseStorage implements IStorage {
       .values(submission)
       .returning();
     return newSubmission;
+  }
+
+  // File uploads
+  async createUploadedFile(file: InsertUploadedFile & { userId: string }): Promise<UploadedFile> {
+    const [uploadedFile] = await db
+      .insert(uploadedFiles)
+      .values(file)
+      .returning();
+    return uploadedFile;
+  }
+
+  async getUserFiles(userId: string): Promise<UploadedFile[]> {
+    return await db
+      .select()
+      .from(uploadedFiles)
+      .where(eq(uploadedFiles.userId, userId))
+      .orderBy(desc(uploadedFiles.createdAt));
+  }
+
+  async getApplicationFiles(applicationId: number): Promise<UploadedFile[]> {
+    return await db
+      .select()
+      .from(uploadedFiles)
+      .where(eq(uploadedFiles.applicationId, applicationId))
+      .orderBy(desc(uploadedFiles.createdAt));
+  }
+
+  async deleteUploadedFile(id: number, userId: string): Promise<void> {
+    await db
+      .delete(uploadedFiles)
+      .where(and(eq(uploadedFiles.id, id), eq(uploadedFiles.userId, userId)));
   }
 
   // Dashboard stats

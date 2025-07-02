@@ -95,7 +95,7 @@ export class BoxService {
       // Check if type folder already exists
       const items = await client.folders.getItems(parentFolderId);
       const existingFolder = items.entries.find(
-        item => item.type === 'folder' && item.name === typeName
+        (item: any) => item.type === 'folder' && item.name === typeName
       );
 
       if (existingFolder) {
@@ -143,7 +143,7 @@ export class BoxService {
       for (const item of items.entries) {
         if (item.type === 'folder') {
           const subItems = await client.folders.getItems(item.id);
-          allFiles.push(...subItems.entries.filter(subItem => subItem.type === 'file'));
+          allFiles.push(...subItems.entries.filter((subItem: any) => subItem.type === 'file'));
         } else if (item.type === 'file') {
           allFiles.push(item);
         }

@@ -2,6 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { boxService } from "./boxService";
+import multer from "multer";
+import { insertUploadedFileSchema } from "@shared/schema";
 import { 
   insertBorrowerApplicationSchema, 
   insertLenderProfileSchema,
