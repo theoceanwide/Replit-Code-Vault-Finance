@@ -98,6 +98,20 @@ export const contactSubmissions = pgTable("contact_submissions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const uploadedFiles = pgTable("uploaded_files", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  boxFileId: varchar("box_file_id").notNull(),
+  fileName: varchar("file_name").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileType: varchar("file_type").notNull(),
+  category: varchar("category").notNull().default("financial_document"),
+  downloadUrl: text("download_url"),
+  sharedLink: text("shared_link"),
+  applicationId: integer("application_id").references(() => borrowerApplications.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Schemas for validation
 export const upsertUserSchema = createInsertSchema(users);
 export const insertBorrowerApplicationSchema = createInsertSchema(borrowerApplications).omit({
@@ -118,6 +132,11 @@ export const insertContactSubmissionSchema = createInsertSchema(contactSubmissio
   id: true,
   createdAt: true,
 });
+export const insertUploadedFileSchema = createInsertSchema(uploadedFiles).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
 
 // Types
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
@@ -129,3 +148,5 @@ export type InsertLenderProfile = z.infer<typeof insertLenderProfileSchema>;
 export type Match = typeof matches.$inferSelect;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+export type UploadedFile = typeof uploadedFiles.$inferSelect;
+export type InsertUploadedFile = z.infer<typeof insertUploadedFileSchema>;
