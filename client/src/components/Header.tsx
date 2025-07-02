@@ -121,6 +121,11 @@ export default function Header() {
                             Dashboard
                           </Button>
                         </Link>
+                        <Link href="/files" onClick={() => setIsMenuOpen(false)}>
+                          <Button variant="ghost" className="w-full justify-start">
+                            Documents
+                          </Button>
+                        </Link>
                         <a href="/api/logout">
                           <Button variant="ghost" className="w-full justify-start">
                             Logout

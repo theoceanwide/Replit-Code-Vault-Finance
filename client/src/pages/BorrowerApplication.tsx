@@ -15,7 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertBorrowerApplicationSchema } from "@shared/schema";
 import { z } from "zod";
-import { FileText, DollarSign, Building, MapPin, Calendar, User } from "lucide-react";
+import { FileText, DollarSign, Building, MapPin, Calendar, User, Upload, Phone } from "lucide-react";
+import FileUpload from "@/components/FileUpload";
 
 const applicationSchema = insertBorrowerApplicationSchema.extend({
   loanAmount: z.string().min(1, "Loan amount is required"),
@@ -29,7 +30,7 @@ export default function BorrowerApplication() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 4;
+  const totalSteps = 5;
 
   const form = useForm<ApplicationFormData>({
     resolver: zodResolver(applicationSchema),
@@ -363,6 +364,39 @@ export default function BorrowerApplication() {
                   <FormMessage />
                 </FormItem>
               )}
+            />
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <Upload className="text-vault-blue mx-auto mb-4" size={48} />
+              <h3 className="text-2xl font-semibold text-vault-text mb-2">Document Upload</h3>
+              <p className="text-vault-gray">Upload supporting documents to strengthen your application</p>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <h4 className="font-semibold text-blue-900 mb-2">Recommended Documents:</h4>
+              <ul className="text-sm text-blue-800 space-y-1">
+                <li>• Financial statements (last 2 years)</li>
+                <li>• Tax returns (business and personal)</li>
+                <li>• Bank statements (last 3-6 months)</li>
+                <li>• Business licenses and permits</li>
+                <li>• Property appraisals or purchase agreements</li>
+                <li>• Business plan or executive summary</li>
+              </ul>
+            </div>
+
+            <FileUpload 
+              category="financial_document"
+              onUploadComplete={(file) => {
+                toast({
+                  title: "Document uploaded",
+                  description: `${file.fileName} has been added to your application`,
+                });
+              }}
             />
           </div>
         );
