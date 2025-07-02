@@ -1,15 +1,13 @@
 import BoxSDK from 'box-node-sdk';
-import { Request } from 'express';
 
 // Initialize Box SDK with developer token
-const sdk = BoxSDK.getPreconfiguredInstance({
+const sdk = new BoxSDK({
   clientID: process.env.BOX_CLIENT_ID!,
   clientSecret: process.env.BOX_CLIENT_SECRET!,
-  developerToken: process.env.BOX_DEVELOPER_TOKEN!,
 });
 
-// Get the service account client
-const client = sdk.getAppAuthClient('enterprise');
+// Get the basic client using developer token
+const client = sdk.getBasicClient(process.env.BOX_DEVELOPER_TOKEN!);
 
 export interface BoxUploadResult {
   id: string;

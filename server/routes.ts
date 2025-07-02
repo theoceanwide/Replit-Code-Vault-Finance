@@ -11,6 +11,35 @@ import {
   insertContactSubmissionSchema 
 } from "@shared/schema";
 
+// Configure multer for file uploads (store in memory)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    // Allow common document and image types
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'text/plain',
+      'text/csv'
+    ];
+    
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Please upload PDF, Word, Excel, image, or text files.'));
+    }
+  },
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
@@ -136,6 +165,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user profile:", error);
       res.status(400).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // File upload routes
+  app.post('/api/files/upload', isAuthenticated, upload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'No file uploaded' });
+      }
+
+      const userId = req.user.claims.sub;
+      const { category = 'financial_document', applicationId } = req.body;
+
+      // Upload to Box.com
+      const boxResult = await boxService.uploadFile(
+        userId,
+        req.file.originalname,
+        req.file.buffer,
+        category
+      );
+
+      // Save file info to database
+      const uploadedFile = await storage.createUploadedFile({
+        userId,
+        boxFileId: boxResult.id,
+        fileName: boxResult.name,
+        fileSize: boxResult.size,
+        fileType: req.file.mimetype,
+        category,
+        downloadUrl: boxResult.downloadUrl,
+        sharedLink: boxResult.sharedLink,
+        applicationId: applicationId ? parseInt(applicationId) : null,
+      });
+
+      res.json(uploadedFile);
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      res.status(500).json({ message: 'Failed to upload file' });
+    }
+  });
+
+  app.get('/api/files/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const files = await storage.getUserFiles(userId);
+      res.json(files);
+    } catch (error) {
+      console.error('Error fetching user files:', error);
+      res.status(500).json({ message: 'Failed to fetch files' });
+    }
+  });
+
+  app.get('/api/files/application/:applicationId', isAuthenticated, async (req: any, res) => {
+    try {
+      const applicationId = parseInt(req.params.applicationId);
+      const files = await storage.getApplicationFiles(applicationId);
+      res.json(files);
+    } catch (error) {
+      console.error('Error fetching application files:', error);
+      res.status(500).json({ message: 'Failed to fetch application files' });
+    }
+  });
+
+  app.delete('/api/files/:fileId', isAuthenticated, async (req: any, res) => {
+    try {
+      const fileId = parseInt(req.params.fileId);
+      const userId = req.user.claims.sub;
+
+      // Get file info first to get Box file ID
+      const files = await storage.getUserFiles(userId);
+      const file = files.find(f => f.id === fileId);
+      
+      if (!file) {
+        return res.status(404).json({ message: 'File not found' });
+      }
+
+      // Delete from Box.com
+      try {
+        await boxService.deleteFile(file.boxFileId);
+      } catch (boxError) {
+        console.error('Error deleting from Box:', boxError);
+        // Continue with database deletion even if Box deletion fails
+      }
+
+      // Delete from database
+      await storage.deleteUploadedFile(fileId, userId);
+
+      res.json({ message: 'File deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting file:', error);
+      res.status(500).json({ message: 'Failed to delete file' });
     }
   });
 

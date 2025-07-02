@@ -15,6 +15,7 @@ import Contact from "@/pages/Contact";
 import BorrowerApplication from "@/pages/BorrowerApplication";
 import LenderOnboarding from "@/pages/LenderOnboarding";
 import Dashboard from "@/pages/Dashboard";
+import Files from "@/pages/Files";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -41,6 +42,7 @@ function Router() {
           <Route path="/apply" component={BorrowerApplication} />
           <Route path="/lender-onboarding" component={LenderOnboarding} />
           <Route path="/dashboard" component={Dashboard} />
+          <Route path="/files" component={Files} />
         </>
       )}
       <Route component={NotFound} />

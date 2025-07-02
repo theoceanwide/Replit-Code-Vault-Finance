@@ -61,6 +61,11 @@ export default function Header() {
                       Dashboard
                     </Button>
                   </Link>
+                  <Link href="/files">
+                    <Button variant="ghost" className="text-vault-gray hover:text-vault-blue">
+                      Documents
+                    </Button>
+                  </Link>
                   <a href="/api/logout">
                     <Button variant="ghost" className="text-vault-gray hover:text-vault-blue">
                       Logout
