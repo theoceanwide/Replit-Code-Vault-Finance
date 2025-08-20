@@ -148,6 +148,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Role-based dashboard API endpoints (demo data - no auth required for demonstration)
+  app.get('/api/admin/system-stats', (req, res) => {
+    res.json({
+      totalUsers: 2847,
+      systemUptime: 99.9,
+      activeDeals: 1247
+    });
+  });
+
+  app.get('/api/admin/user-stats', (req, res) => {
+    res.json({
+      totalUsers: 2847,
+      newThisMonth: 312,
+      activeToday: 1247
+    });
+  });
+
+  app.get('/api/lender/borrower-pipeline', (req, res) => {
+    res.json([
+      { id: 1, businessName: 'Metro Shopping Center', amount: '$8.5M', status: 'new', ltv: 75 },
+      { id: 2, businessName: 'Industrial Warehouse', amount: '$12.2M', status: 'new', ltv: 70 }
+    ]);
+  });
+
+  app.get('/api/borrower/matches', (req, res) => {
+    res.json([
+      { id: 1, lenderName: 'First National Bank', matchScore: 92, offer: 'pending' },
+      { id: 2, lenderName: 'Capital Partners', matchScore: 87, offer: 'pending' },
+      { id: 3, lenderName: 'Metro Credit Union', matchScore: 73, offer: 'pending' }
+    ]);
+  });
+
   // User profile update
   app.patch('/api/user/profile', isAuthenticated, async (req: any, res) => {
     try {

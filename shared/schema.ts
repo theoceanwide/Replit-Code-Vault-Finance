@@ -33,7 +33,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  userType: varchar("user_type").notNull().default("borrower"), // borrower, lender, admin
+  userType: varchar("user_type").notNull().default("borrower"), // super_admin, admin, lender, broker, broker_admin, borrower, investor
   companyName: varchar("company_name"),
   phone: varchar("phone"),
   createdAt: timestamp("created_at").defaultNow(),
